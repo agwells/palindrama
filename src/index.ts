@@ -1,30 +1,32 @@
 export function init(main: HTMLElement): void {
     const rawText = main.innerText;
     let cleanText = rawText.toUpperCase().replaceAll(/[^A-Z0-9()]/g, '');
-    const {tree, chars} = parseTreeToString(cleanText, false);
-
-    main.innerHTML = tree;
+    const {tree, chars} = parseTree(cleanText);
+    console.log(JSON.stringify(tree));
     main.style = circSize(chars);
+    main.replaceChildren();
+    treeToHTML(main, tree, false);
     // main.className = 'palindrome';
 }
 
-function parseTreeToString(s: string, clockwise: boolean): {tree: string, offset: number, chars: number} {
-    let tree = '';
+type Tree = Array<string | Tree>;
+
+function parseTree(s: string): {tree: Tree, offset: number, chars: number} {
+    let tree = [];
     let i = 0;
     let chars = 0;
-    const spin = clockwise ? ' clockwise' : ' counter';
     while (i < s.length) {
         const L = s[i]!;
         i++;
         if (L === '(') {
-            const {tree: subtree, offset, chars: subchars} = parseTreeToString(s.substring(i), !clockwise);
-            tree += `<span class="center${spin}" style="${circSize(subchars)}">${subtree}</span>\n`;
+            const {tree: subtree, offset, chars: subchars} = parseTree(s.substring(i));
+            tree.push(subtree);
             chars += subchars;
             i += offset;
         } else if (L == ')') {
             break;
         } else {
-            tree += `<span class="letter${spin}">${L}</span>\n`;
+            tree.push(L);
             chars++;
         }
     }
@@ -33,6 +35,27 @@ function parseTreeToString(s: string, clockwise: boolean): {tree: string, offset
         chars,
         tree
     }
+}
+
+function treeToHTML(parent: HTMLElement, tree: Tree, clockwise: boolean): number {
+    const spin = clockwise ? 'clockwise' : 'counter';
+    let len = 0;
+    for (let item of tree) {
+        const el = document.createElement('div');
+        if (Array.isArray(item)) {
+            // Get rid of double parentheses.
+            el.className = `center ${spin}`;
+            const sublen = treeToHTML(el, item, !clockwise);
+            el.style = circSize(sublen);
+            len += sublen;
+        } else {
+            el.className = `letter ${spin}`;
+            el.innerText = item;
+            len++;
+        }
+        parent.appendChild(el);
+    }
+    return len;
 }
 
 function circSize(chars: number): string {
