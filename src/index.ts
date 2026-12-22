@@ -19,8 +19,24 @@ function parseTree(s: string): {tree: Tree, offset: number, chars: number} {
         const L = s[i]!;
         i++;
         if (L === '(') {
-            const {tree: subtree, offset, chars: subchars} = parseTree(s.substring(i));
-            tree.push(subtree);
+            let {tree: subtree, offset, chars: subchars} = parseTree(s.substring(i));
+            if (subtree.length === 0) {
+                continue;
+            }
+            // Strip out unnecessary double parentheses
+            if (subtree.length === 1) {
+                const subsubtree = subtree[0]!;
+                if (subsubtree.length === 0) {
+                    continue;
+                }
+                if (Array.isArray(subsubtree)){
+                    tree.push(...subsubtree);
+                } else {
+                    tree.push(subsubtree);
+                }
+            } else {
+                tree.push(subtree);
+            }
             chars += subchars;
             i += offset;
         } else if (L == ')') {
