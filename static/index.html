@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <link rel="stylesheet" type="text/css" href="/static/styles.css" />
+    </head>
+    <body>
+        <div id="palindrome-box" class="center">
+            <div class="palindrome center">c(a(l(i(forn)i))a)</div>
+            <div class="palindrome center">m(i((ss)(issi)(pp))i)</div>
+            <div class="palindrome center">(el(ev))((en)plustw)o</div>
+            <!-- <div class="palindrome clockwise center">r(ea)pp(ea)r</div> -->
+            <!-- <div class="palindrome clockwise center">(me)(ga)(ga)(me)</div> -->
+            <!-- <div class="palindrome clockwise center">(me)(ga)(ga)(me)</div> -->
+            <!-- <div class="palindrome clockwise center"><div> -->
+        </div>
+    </body>
+    <script type="module">
+        import {init} from "../dist/index.js";
+        const main = document.querySelectorAll('.palindrome');
+        if (main) {
+            main.forEach(init);
+        }
+    </script>
+</html>

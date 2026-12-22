@@ -1,0 +1,73 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+}
+
+.center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#palindrome-box {
+    min-height: 100%;
+    width: 100%;
+    flex-direction: column;
+}
+
+.palindrome {
+    /* This is a clever way to make it a circle, but
+       I don't think it'll work once I have variable-height
+       circles inside the main palindrome... */
+    /* &::before, &::after {
+        content: "";
+        display: block;
+        padding: calc((100% - 2em) / 4);
+    } */
+    background-color: unset;
+}
+
+.letter {
+    width: 2em;
+    height: 2em;
+    display:inline-block;
+    text-align: center;
+    vertical-align: middle;
+    line-height:2em;
+}
+
+.palindrome > .letter {
+    background-color: darkcyan;
+    color: white;
+    border-radius: 50%;
+}
+
+.clockwise {
+    /* animation: spin 5s linear infinite; */
+    background-color: darkcyan;
+    color: white;
+    border-radius: 50%;
+    animation: spin 5s linear infinite;
+    &.letter {
+        animation: none;
+    }
+}
+
+.counter {
+    animation: spin 5s linear reverse infinite;
+    background-color: lightblue;
+    color: black;
+    border-radius: 50%
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}

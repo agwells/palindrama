@@ -1,0 +1,5 @@
+/dist
+/.pi
+/.claude
+/.vscode
+/node_modules
