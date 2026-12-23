@@ -3,9 +3,10 @@ export function init(main: HTMLElement): void {
     let cleanText = rawText.toUpperCase().replaceAll(/[^A-Z0-9()]/g, '');
     const {tree, chars} = parseTree(cleanText);
     console.log(JSON.stringify(tree));
-    main.style = circSize(chars);
+    // main.style = circSize(chars);
     main.replaceChildren();
-    treeToHTML(main, tree, false);
+    main.style.setProperty('--ltrWidth', `${100 / chars}%`);
+    treeToHTML(main, tree);
     // main.className = 'palindrome';
 }
 
@@ -53,27 +54,37 @@ function parseTree(s: string): {tree: Tree, offset: number, chars: number} {
     }
 }
 
-function treeToHTML(parent: HTMLElement, tree: Tree, clockwise: boolean): number {
-    const spin = clockwise ? 'clockwise' : 'counter';
+function treeToHTML(parent: HTMLElement, tree: Tree, counter?: boolean): number {
+    const isTop = counter === undefined;
+    const spin = counter ? 'counter' : 'clockwise';
+    const letterSpin = isTop ? '' : spin;
     let len = 0;
     for (let item of tree) {
         const el = document.createElement('div');
         if (Array.isArray(item)) {
-            // Get rid of double parentheses.
-            el.className = `center ${spin}`;
-            const sublen = treeToHTML(el, item, !clockwise);
-            el.style = circSize(sublen);
+            const inner = document.createElement('div');
+            inner.className = 'center';
+            inner.style.width = '100%';
+            inner.style.height = '100%';
+
+            el.appendChild(inner);
+            el.className = spin;
+            const sublen = treeToHTML(inner, item, !counter);
+            const ltrWidth = `calc(${sublen} * var(--ltrWidth))`;
+            el.style.height = ltrWidth;
+            el.style.width = ltrWidth;
             len += sublen;
         } else {
-            el.className = `letter ${spin}`;
+            el.className = `letter ${letterSpin}`;
             el.innerText = item;
             len++;
         }
         parent.appendChild(el);
     }
+    parent.style.setProperty('--ltrWidth', `${100 / len}%`);
     return len;
 }
 
 function circSize(chars: number): string {
-    return `height: ${chars * 2}em; width: ${chars * 2}em;`
+    return `height: calc(${chars} * var(--ltrWidth) ); width: calc(${chars} * var(--ltrWidth) );`
 }
